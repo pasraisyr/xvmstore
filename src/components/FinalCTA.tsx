@@ -63,7 +63,7 @@ export const FinalCTA: React.FC<FinalCTAProps> = ({ onOpenOrder }) => {
 
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', color: 'var(--sand-300)', fontSize: '0.92rem' }}>
           <ShieldCheck size={18} color="var(--gold-400)" />
-          <span>Pembayaran online melalui HitPay.</span>
+          <span>Pembayaran online melalui senangPay (DOKU).</span>
         </div>
       </div>
     </section>

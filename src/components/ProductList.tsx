@@ -1,48 +1,50 @@
 import React, { useState } from 'react'
-import { ShoppingCart, Zap, ZoomIn, Check, ShieldCheck } from 'lucide-react'
-import { PRODUCTS } from '../data/salesData'
+import { Zap, ZoomIn, Check, ShieldCheck, Star, MessageCircle, ExternalLink } from 'lucide-react'
+import { PRODUCTS, SITE_INFO } from '../data/salesData'
 import type { Product } from '../types/sales'
 import { ImageModal } from './ImageModal'
 
 interface ProductListProps {
-  onAddToCart: (product: Product, quantity: number) => void
-  onDirectBuy: (product: Product, quantity: number) => void
+  onDirectBuy?: (product: Product) => void
 }
 
-export const ProductList: React.FC<ProductListProps> = ({
-  onAddToCart,
-  onDirectBuy,
-}) => {
-  const [quantities, setQuantities] = useState<Record<string, number>>({
-    'book-1': 1,
-    'book-2': 1,
-  })
+const PRODUCT_HIGHLIGHTS: Record<string, string[]> = {
+  'book-combo': [
+    'Dapat KEDUA-DUA Buku 1 & Buku 2 sekali gus',
+    'Buku 1: Persediaan dokumen, visa, flight, hotel & bajet',
+    'Buku 2: Panduan lengkap ibadah Umrah, Miqat, Tawaf & Sa\'i',
+    'Termasuk infografik visual, peta & QR code video guide',
+    'Penjimatan RM 38.20 (Harga asal RM 78.00)',
+  ],
+  'book-1': [
+    'Persediaan awal sebelum berangkat ke Tanah Suci',
+    'Langkah permohonan visa pelancong & urusan permit',
+    'Tips memilih penerbangan & booking hotel bajet',
+    'Panduan pengangkutan (Haramain, bas & teksi)',
+    'Senarai semak (packing list) pakaian & barangan penting',
+  ],
+  'book-2': [
+    'Panduan lengkap langkah demi langkah ibadah Umrah',
+    'Penerangan rukun: Miqat, Ihram, Tawaf, Sa\'i & Tahallul',
+    'Doa-doa pilihan dan adab ziarah di Makkah & Madinah',
+    'Panduan tempahan slot Raudhah melalui aplikasi rasmi',
+    'Rujukan ringkas & padat mudah dibawa ke Tanah Suci',
+  ],
+}
+
+export const ProductList: React.FC<ProductListProps> = ({ onDirectBuy }) => {
   const [previewImage, setPreviewImage] = useState<{
     url: string
     alt: string
   } | null>(null)
-  const [addedAnimation, setAddedAnimation] = useState<string | null>(null)
 
-  const handleQtyChange = (productId: string, delta: number) => {
-    setQuantities((prev) => {
-      const current = prev[productId] || 1
-      const updated = Math.max(1, current + delta)
-      return { ...prev, [productId]: updated }
-    })
-  }
-
-  const handleAdd = (product: Product) => {
-    const qty = quantities[product.id] || 1
-    onAddToCart(product, qty)
-    setAddedAnimation(product.id)
-    setTimeout(() => {
-      setAddedAnimation(null)
-    }, 1500)
-  }
-
-  const handleBuy = (product: Product) => {
-    const qty = quantities[product.id] || 1
-    onDirectBuy(product, qty)
+  const handleBuy = (prod: Product) => {
+    if (onDirectBuy) {
+      onDirectBuy(prod)
+    }
+    if (prod.paymentLink) {
+      window.open(prod.paymentLink, '_blank')
+    }
   }
 
   return (
@@ -51,53 +53,97 @@ export const ProductList: React.FC<ProductListProps> = ({
       <div className="container">
         <div className="section-header">
           <div className="badge-tag gold">
-            <ShoppingCart size={14} />
-            <span>Pilihan Buku &amp; Pakej</span>
+            <Star size={14} />
+            <span>Pilihan Buku &amp; Pakej Rasmi</span>
           </div>
           <h2 className="section-title">Pilih Panduan Umrah DIY Anda</h2>
           <p className="section-subtitle">
-            Dapatkan panduan lengkap yang diringkaskan khas untuk memudahkan perjalanan anda.
-            Hanya <strong>RM 19.90</strong> setiap satu!
+            Dapatkan <strong>Pakej Kombo Lengkap (2 Buku)</strong> untuk penjimatan maksimum, 
+            atau beli <strong>Buku 1 / Buku 2 secara berasingan</strong> mengikut keperluan anda.
           </p>
         </div>
 
-        {/* Product Cards Grid */}
+        {/* 3-Column Product Cards Grid */}
         <div className="product-cards-grid">
           {PRODUCTS.map((prod) => {
-            const qty = quantities[prod.id] || 1
-            const isAdded = addedAnimation === prod.id
+            const isCombo = prod.id === 'book-combo'
+            const highlights = PRODUCT_HIGHLIGHTS[prod.id] || []
 
             return (
-              <div key={prod.id} className="product-card">
-                {/* Badge if available */}
+              <div 
+                key={prod.id} 
+                className={`product-card ${isCombo ? 'featured-combo-card' : ''}`}
+              >
+                {/* Badge flag */}
                 {prod.badge && (
-                  <div className="product-badge-flag">
+                  <div className={`product-badge-flag ${isCombo ? 'combo-flag' : ''}`}>
                     {prod.badge}
                   </div>
                 )}
 
-                {/* Product Poster Image */}
-                <div
-                  className="product-image-container"
-                  onClick={() => setPreviewImage({ url: prod.image, alt: prod.name })}
-                  title="Klik untuk lihat gambar saiz penuh"
-                >
-                  <img
-                    src={prod.image}
-                    alt={prod.name}
-                    className="product-poster-img"
-                    loading="lazy"
-                  />
-                  <div className="image-hover-overlay">
-                    <ZoomIn size={28} />
-                    <span>Klik Untuk Saiz Penuh</span>
+                {/* Poster Image Section */}
+                {isCombo ? (
+                  /* Dual Book Image Preview for Combo */
+                  <div
+                    className="product-image-container combo-dual-images"
+                    onClick={() => setPreviewImage({ url: '/images/book-mockup.jpg', alt: 'Pakej Kombo Dua-dua Buku 1 & 2' })}
+                    title="Klik untuk lihat gambar saiz penuh"
+                  >
+                    <div className="dual-book-wrapper">
+                      <div className="dual-book-item">
+                        <span className="dual-book-tag">Buku 1</span>
+                        <img 
+                          src="/images/book-1.jpeg" 
+                          alt="Buku 1 - Panduan Awal & Persediaan" 
+                          className="dual-poster-img"
+                          loading="lazy"
+                        />
+                      </div>
+                      <div className="dual-plus-badge">+</div>
+                      <div className="dual-book-item">
+                        <span className="dual-book-tag">Buku 2</span>
+                        <img 
+                          src="/images/book-2.jpeg" 
+                          alt="Buku 2 - Umrah So Easy Lengkap" 
+                          className="dual-poster-img"
+                          loading="lazy"
+                        />
+                      </div>
+                    </div>
+                    <div className="image-hover-overlay">
+                      <ZoomIn size={26} />
+                      <span>Klik Untuk Saiz Penuh</span>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  /* Single Book Image */
+                  <div
+                    className="product-image-container single-book-image"
+                    onClick={() => setPreviewImage({ url: prod.image, alt: prod.name })}
+                    title="Klik untuk lihat gambar saiz penuh"
+                  >
+                    <img
+                      src={prod.image}
+                      alt={prod.name}
+                      className="product-poster-img"
+                      loading="lazy"
+                    />
+                    <div className="image-hover-overlay">
+                      <ZoomIn size={26} />
+                      <span>Klik Untuk Saiz Penuh</span>
+                    </div>
+                  </div>
+                )}
 
-                {/* Product Info & Cart Actions */}
+                {/* Product Info & Direct Action */}
                 <div className="product-card-body">
                   <div className="product-card-header">
-                    <h3 className="product-card-title">{prod.name}</h3>
+                    <div>
+                      {isCombo && (
+                        <span className="combo-subtag">PILIHAN TERBAIK &amp; LENGKAP</span>
+                      )}
+                      <h3 className="product-card-title">{prod.name}</h3>
+                    </div>
                     <div className="product-price-wrapper">
                       {prod.originalPrice && (
                         <span className="product-original-price">
@@ -110,63 +156,38 @@ export const ProductList: React.FC<ProductListProps> = ({
                     </div>
                   </div>
 
-                  {/* Quantity Stepper */}
-                  <div className="product-qty-row">
-                    <span className="qty-label">Kuantiti:</span>
-                    <div className="product-qty-stepper">
-                      <button
-                        type="button"
-                        className="stepper-btn"
-                        onClick={() => handleQtyChange(prod.id, -1)}
-                        aria-label="Kurangkan kuantiti"
-                      >
-                        -
-                      </button>
-                      <span className="stepper-val">{qty}</span>
-                      <button
-                        type="button"
-                        className="stepper-btn"
-                        onClick={() => handleQtyChange(prod.id, 1)}
-                        aria-label="Tambah kuantiti"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </div>
+                  {/* Highlights checklist */}
+                  {highlights.length > 0 && (
+                    <ul className="product-highlights-list">
+                      {highlights.map((point, idx) => (
+                        <li key={idx}>
+                          <Check size={16} className="highlight-check-icon" />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
 
-                  {/* Action Buttons */}
+                  {/* Direct Buy Action Button (Direct to senangPay link) */}
                   <div className="product-actions-group">
                     <button
                       type="button"
-                      className={`btn-add-to-cart ${isAdded ? 'added' : ''}`}
-                      onClick={() => handleAdd(prod)}
-                    >
-                      {isAdded ? (
-                        <>
-                          <Check size={18} strokeWidth={2.5} />
-                          <span>Dimasukkan ke Troli!</span>
-                        </>
-                      ) : (
-                        <>
-                          <ShoppingCart size={18} />
-                          <span>Tambah ke Troli</span>
-                        </>
-                      )}
-                    </button>
-
-                    <button
-                      type="button"
-                      className="btn-buy-now"
+                      className="btn-buy-now full-width"
                       onClick={() => handleBuy(prod)}
                     >
                       <Zap size={18} />
-                      <span>Beli Terus</span>
+                      <span>
+                        {isCombo
+                          ? 'BAYAR TERUS KOMBO (RM 39.80)'
+                          : `BAYAR TERUS — RM ${prod.price.toFixed(2)}`}
+                      </span>
+                      <ExternalLink size={16} style={{ marginLeft: '4px', opacity: 0.8 }} />
                     </button>
                   </div>
 
                   <div className="product-card-trust">
                     <ShieldCheck size={14} />
-                    <span>HitPay Verified &bull; Penghantaran Pantas</span>
+                    <span>Terus ke Gerbang Rasmi senangPay (DOKU)</span>
                   </div>
                 </div>
               </div>
@@ -177,8 +198,33 @@ export const ProductList: React.FC<ProductListProps> = ({
         {/* Global section note */}
         <div className="product-section-footer">
           <p>
-            💡 Klik pada mana-mana gambar untuk melihat butiran lengkap risalah dalam paparan saiz penuh.
+            🔒 Pembayaran diproses dengan selamat melalui gerbang rasmi <strong>senangPay (DOKU)</strong> yang menyokong FPX Online Banking, DuitNow QR, dan Kad Debit/Kredit. Butiran tempahan dan resit akan direkodkan serta-merta.
           </p>
+
+          <div style={{ marginTop: '16px', display: 'flex', justifyContent: 'center' }}>
+            <a
+              href={`https://wa.me/${SITE_INFO.whatsappNumber}?text=${encodeURIComponent('Assalamualaikum Admin, saya ingin bertanya mengenai buku Umrah So Easy.')}`}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                background: '#25D366',
+                color: '#ffffff',
+                padding: '10px 22px',
+                borderRadius: '999px',
+                fontWeight: 700,
+                fontSize: '0.88rem',
+                textDecoration: 'none',
+                boxShadow: '0 4px 12px rgba(37, 211, 102, 0.3)',
+                transition: 'transform 0.2s ease',
+              }}
+            >
+              <MessageCircle size={18} />
+              <span>Ada Soalan Sebelum Membeli? WhatsApp Kami</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -192,4 +238,3 @@ export const ProductList: React.FC<ProductListProps> = ({
     </section>
   )
 }
-

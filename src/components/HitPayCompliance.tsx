@@ -11,7 +11,7 @@ export const HitPayCompliance: React.FC = () => {
             Pematuhan Perniagaan &amp; Jaminan Pelanggan
           </h3>
           <p style={{ fontSize: '0.88rem', color: 'var(--slate-600)', marginTop: '4px' }}>
-            Operasi rasmi {SITE_INFO.merchantName} mengikut garis panduan gerbang pembayaran HitPay dan undang-undang kepenggunaan Malaysia.
+            Operasi rasmi {SITE_INFO.merchantName} mengikut garis panduan gerbang pembayaran senangPay (DOKU) dan undang-undang kepenggunaan Malaysia.
           </p>
         </div>
 
@@ -52,7 +52,7 @@ export const HitPayCompliance: React.FC = () => {
               <h4>Gerbang Bayaran Selamat</h4>
             </div>
             <p>
-              Semua transaksi diproses secara telus melalui HitPay Payment Gateway. Tiada maklumat kad disimpan pada pelayan kami.
+              Semua transaksi diproses secara telus melalui gerbang pembayaran rasmi senangPay (DOKU). Tiada maklumat kad disimpan pada pelayan kami.
             </p>
           </div>
         </div>

@@ -5,6 +5,7 @@ export interface Product {
   originalPrice?: number
   image: string
   badge?: string
+  paymentLink?: string
 }
 
 export interface CartItem {

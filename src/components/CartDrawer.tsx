@@ -157,7 +157,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
             <div className="cart-guarantee-note">
               <ShieldCheck size={16} />
-              <span>Pembayaran selamat dijamin melalui HitPay</span>
+              <span>Pembayaran selamat dijamin melalui senangPay (DOKU)</span>
             </div>
           </div>
         )}

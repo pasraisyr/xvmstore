@@ -1,21 +1,26 @@
-import React, { useState } from 'react'
-import { X, ShieldCheck, CheckCircle2, CreditCard, MessageCircle, Loader2 } from 'lucide-react'
+import React, { useState, useEffect } from 'react'
+import { X, ShieldCheck, CheckCircle2, CreditCard, MessageCircle, ExternalLink } from 'lucide-react'
 import { SITE_INFO, PRODUCTS } from '../data/salesData'
-import type { OrderFormData, CartItem } from '../types/sales'
+import type { OrderFormData, CartItem, Product } from '../types/sales'
 
 interface OrderModalProps {
   isOpen: boolean
   onClose: () => void
-  initialPackageId?: string
+  initialProduct?: Product
   cartItems?: CartItem[]
 }
 
 export const OrderModal: React.FC<OrderModalProps> = ({
   isOpen,
   onClose,
+  initialProduct,
   cartItems = [],
 }) => {
-  const [paymentMethod, setPaymentMethod] = useState<'fpx' | 'duitnow' | 'card'>('fpx')
+  // Mode: single package selection vs cart checkout
+  const [selectedProductId, setSelectedProductId] = useState<string>(
+    initialProduct?.id || 'book-combo'
+  )
+
   const [formData, setFormData] = useState<Omit<OrderFormData, 'packageId' | 'paymentMethod'>>({
     fullName: '',
     email: '',
@@ -25,57 +30,76 @@ export const OrderModal: React.FC<OrderModalProps> = ({
     postcode: '',
     state: 'Selangor',
   })
-  const [isSubmitting, setIsSubmitting] = useState(false)
+
   const [orderComplete, setOrderComplete] = useState(false)
+  const [activePaymentUrl, setActivePaymentUrl] = useState<string>('')
+
+  // Sync initial product when opened
+  useEffect(() => {
+    if (initialProduct?.id) {
+      setSelectedProductId(initialProduct.id)
+    } else if (cartItems.length > 0) {
+      setSelectedProductId(cartItems[0].product.id)
+    }
+  }, [initialProduct, cartItems, isOpen])
 
   if (!isOpen) return null
 
-  // Calculate items and total based on cartItems or fallback
-  const hasCart = cartItems.length > 0
-  const activeItems: CartItem[] = hasCart
-    ? cartItems
-    : [{ product: PRODUCTS[0], quantity: 1 }]
-
-  const totalPrice = activeItems.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
-  )
-
-  const itemsDescription = activeItems
-    .map((item) => `${item.product.name} (x${item.quantity})`)
-    .join(', ')
+  // Determine active product & price
+  const selectedProduct = PRODUCTS.find((p) => p.id === selectedProductId) || PRODUCTS[0]
+  const totalPrice = selectedProduct.price
+  const paymentLink = selectedProduct.paymentLink || 'https://pay.doku.com/p-link/p/mU8eVT29Se'
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    setIsSubmitting(true)
 
-    // Simulate HitPay payment gateway processing
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setOrderComplete(true)
-    }, 1200)
+    setActivePaymentUrl(paymentLink)
+
+    // Open senangPay / DOKU link in a new tab
+    if (paymentLink) {
+      window.open(paymentLink, '_blank')
+    }
+
+    // Switch to confirmation & WhatsApp dispatch view
+    setOrderComplete(true)
   }
 
-  const handleWhatsAppOrder = () => {
-    const itemsListText = activeItems
-      .map(
-        (it) =>
-          `  - ${it.product.name} x ${it.quantity} = RM ${(it.product.price * it.quantity).toFixed(2)}`
-      )
-      .join('\n')
+  const generateWhatsAppMessage = () => {
+    const text = 
+`Assalamualaikum Admin / Owner Umrah So Easy,
 
-    const text = encodeURIComponent(
-      `Assalamualaikum ${SITE_INFO.merchantName},\n\nSaya ingin membuat tempahan ${SITE_INFO.title}:\n\n` +
-        `• Senarai Pesanan:\n${itemsListText}\n` +
-        `• Jumlah Bayaran: RM ${totalPrice.toFixed(2)}\n\n` +
-        `• Butiran Penghantaran:\n` +
-        `  - Nama: ${formData.fullName || '-'}\n` +
-        `  - Telefon: ${formData.phone || '-'}\n` +
-        `  - Emel: ${formData.email || '-'}\n` +
-        `  - Alamat: ${formData.address || '-'}, ${formData.postcode || ''} ${formData.city || ''}, ${formData.state}\n` +
-        `• Kaedah Bayaran Pilihan: ${paymentMethod.toUpperCase()} (HitPay)\n\nMohon bantu saya untuk proses penghantaran & pembayaran. Terima kasih!`
-    )
-    window.open(`https://wa.me/${SITE_INFO.whatsappNumber}?text=${text}`, '_blank')
+Saya baru sahaja membuat tempahan & bayaran melalui senangPay di website:
+
+📦 Pakej Dipilih: ${selectedProduct.name}
+💰 Jumlah Bayaran: RM ${totalPrice.toFixed(2)}
+
+👤 Butiran Pelanggan & Penghantaran:
+• Nama Penuh: ${formData.fullName || '-'}
+• No. WhatsApp / Telefon: ${formData.phone || '-'}
+• Alamat Emel: ${formData.email || '-'}
+• Alamat Penghantaran:
+  ${formData.address || '-'}, 
+  ${formData.postcode || ''} ${formData.city || ''}, ${formData.state}
+
+Mohon semak bayaran dan proseskan pengeposan buku saya ya. Terima kasih!`
+
+    return encodeURIComponent(text)
+  }
+
+  const handleWhatsAppSend = () => {
+    const msg = generateWhatsAppMessage()
+    window.open(`https://wa.me/${SITE_INFO.whatsappNumber}?text=${msg}`, '_blank')
+  }
+
+  const handleReopenPaymentLink = () => {
+    if (activePaymentUrl) {
+      window.open(activePaymentUrl, '_blank')
+    }
+  }
+
+  const handleModalClose = () => {
+    setOrderComplete(false)
+    onClose()
   }
 
   const MALAYSIAN_STATES = [
@@ -98,19 +122,19 @@ export const OrderModal: React.FC<OrderModalProps> = ({
   ]
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
+    <div className="modal-overlay" onClick={handleModalClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
           <div>
-            <h3>Borang Pesanan Rasmi</h3>
+            <h3>Borang Tempahan &amp; Penghantaran</h3>
             <span style={{ fontSize: '0.82rem', color: 'var(--slate-500)' }}>
-              Pembayaran Selamat Melalui HitPay Payment Gateway
+              Pembayaran Terus Melalui senangPay (DOKU)
             </span>
           </div>
           <button
             type="button"
             className="modal-close-btn"
-            onClick={onClose}
+            onClick={handleModalClose}
             aria-label="Tutup modal"
           >
             <X size={24} />
@@ -120,94 +144,186 @@ export const OrderModal: React.FC<OrderModalProps> = ({
         <div className="modal-body">
           {orderComplete ? (
             <div className="success-box">
-              <div className="success-icon">
-                <CheckCircle2 size={36} />
+              <div className="success-icon" style={{ background: '#ecfdf5', color: '#059669' }}>
+                <CheckCircle2 size={42} />
               </div>
-              <h3 className="success-title">Pesanan Berjaya Diterima!</h3>
-              <p className="success-desc">
-                Terima kasih, <strong>{formData.fullName || 'Tuan/Puan'}</strong>. Pengesahan tempahan dan invois pembayaran <strong>HitPay</strong> telah dihantar ke <strong>{formData.email}</strong>.
+              
+              <h3 className="success-title" style={{ fontSize: '1.4rem', color: '#064e3b', marginBottom: '8px' }}>
+                Laman Pembayaran Telah Dibuka!
+              </h3>
+              
+              <p className="success-desc" style={{ marginBottom: '18px' }}>
+                Terima kasih <strong>{formData.fullName}</strong>. Tab gerbang pembayaran rasmi <strong>senangPay (DOKU)</strong> telah dibuka untuk anda melengkapkan bayaran <strong>RM {totalPrice.toFixed(2)}</strong>.
               </p>
 
+              {/* Order Summary Confirmation */}
               <div
                 style={{
                   background: 'var(--sand-50)',
-                  border: '1px solid var(--sand-300)',
+                  border: '1.5px solid var(--sand-300)',
                   borderRadius: 'var(--radius-md)',
                   padding: '16px',
-                  marginBottom: '24px',
+                  marginBottom: '20px',
                   textAlign: 'left',
                 }}
               >
-                <div style={{ fontWeight: 700, marginBottom: '6px' }}>Ringkasan Pesanan:</div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--slate-700)', marginBottom: '4px' }}>
-                  Produk: <strong>{itemsDescription}</strong>
+                <div style={{ fontWeight: 800, color: 'var(--primary-900)', marginBottom: '8px', fontSize: '0.95rem' }}>
+                  Ringkasan Tempahan Anda:
                 </div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--slate-700)' }}>
-                  Jumlah Bayaran: <strong>RM {totalPrice.toFixed(2)}</strong>
+                <div style={{ fontSize: '0.88rem', color: 'var(--slate-700)', marginBottom: '4px' }}>
+                  • <strong>Pakej:</strong> {selectedProduct.name}
                 </div>
-                <div style={{ fontSize: '0.9rem', color: 'var(--slate-700)' }}>
-                  Saluran: <strong>{paymentMethod.toUpperCase()} (HitPay)</strong>
+                <div style={{ fontSize: '0.88rem', color: 'var(--slate-700)', marginBottom: '4px' }}>
+                  • <strong>Jumlah:</strong> RM {totalPrice.toFixed(2)}
+                </div>
+                <div style={{ fontSize: '0.88rem', color: 'var(--slate-700)', marginBottom: '4px' }}>
+                  • <strong>Penerima:</strong> {formData.fullName} ({formData.phone})
+                </div>
+                <div style={{ fontSize: '0.88rem', color: 'var(--slate-700)' }}>
+                  • <strong>Alamat:</strong> {formData.address}, {formData.postcode} {formData.city}, {formData.state}
                 </div>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              {/* Crucial Next Step: Notify Owner via WhatsApp */}
+              <div
+                style={{
+                  background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+                  border: '2px solid #059669',
+                  borderRadius: 'var(--radius-lg)',
+                  padding: '18px 20px',
+                  marginBottom: '22px',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#065f46', fontWeight: 800, fontSize: '1rem', marginBottom: '6px' }}>
+                  <MessageCircle size={22} color="#059669" />
+                  <span>LANGKAH PENTING: Notis WhatsApp ke Owner</span>
+                </div>
+                <p style={{ fontSize: '0.88rem', color: '#064e3b', margin: '0 0 14px 0', lineHeight: 1.5 }}>
+                  Klik butang hijau di bawah untuk menghantar maklumat tempahan dan alamat penghantaran anda terus ke WhatsApp rasmi owner supaya pesanan anda dapat disahkan dan dipos dengan segera!
+                </p>
+
                 <button
                   type="button"
-                  className="btn-cta"
-                  style={{ width: '100%', background: '#25D366' }}
-                  onClick={handleWhatsAppOrder}
+                  className="btn-cta pulse-anim"
+                  style={{
+                    width: '100%',
+                    background: '#25D366',
+                    borderColor: '#1ea952',
+                    color: '#ffffff',
+                    fontSize: '1.05rem',
+                    padding: '14px 20px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '10px',
+                  }}
+                  onClick={handleWhatsAppSend}
                 >
-                  <MessageCircle size={20} />
-                  <span>Hantar Salinan ke WhatsApp Customer Service</span>
+                  <MessageCircle size={22} />
+                  <span>HANTAR BUTIRAN KE WHATSAPP OWNER SEKARANG</span>
+                </button>
+              </div>
+
+              {/* Secondary Helper Buttons */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ width: '100%', fontSize: '0.88rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+                  onClick={handleReopenPaymentLink}
+                >
+                  <ExternalLink size={16} />
+                  <span>Tab Bayaran Tidak Terbuka? Klik Sini Untuk Buka Semula senangPay</span>
                 </button>
 
                 <button
                   type="button"
                   className="btn-secondary"
-                  style={{ width: '100%' }}
-                  onClick={onClose}
+                  style={{ width: '100%', fontSize: '0.88rem' }}
+                  onClick={handleModalClose}
                 >
-                  Selesai &amp; Kembali ke Halaman Utama
+                  Selesai &amp; Kembali ke Laman Utama
                 </button>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit}>
-              {/* Product Confirmation Card */}
-              <div style={{ background: 'var(--primary-900)', borderRadius: 'var(--radius-lg)', padding: '16px 20px', color: '#ffffff', marginBottom: '22px', border: '1px solid var(--gold-600)' }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--gold-400)', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.05em' }}>
-                  Ringkasan Tempahan Anda
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '8px' }}>
-                  {activeItems.map((it) => (
-                    <div key={it.product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '6px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <img src={it.product.image} alt={it.product.name} style={{ width: '36px', height: '48px', objectFit: 'cover', borderRadius: '4px' }} />
-                        <div>
-                          <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{it.product.name}</div>
-                          <div style={{ fontSize: '0.8rem', color: 'var(--slate-300)' }}>RM {it.product.price.toFixed(2)} × {it.quantity}</div>
+              {/* 1. Package Selector */}
+              <div className="package-selector">
+                <label className="package-selector-label">
+                  1. Pilih Pakej Pilihan Anda:
+                </label>
+                <div className="package-option-cards">
+                  {PRODUCTS.map((prod) => {
+                    const isSelected = selectedProductId === prod.id
+                    const isCombo = prod.id === 'book-combo'
+
+                    return (
+                      <div
+                        key={prod.id}
+                        className={`package-option-card ${isSelected ? 'selected' : ''}`}
+                        onClick={() => setSelectedProductId(prod.id)}
+                      >
+                        <div className="package-option-left">
+                          <input
+                            type="radio"
+                            name="packageSelection"
+                            checked={isSelected}
+                            onChange={() => setSelectedProductId(prod.id)}
+                            style={{ accentColor: 'var(--primary-700)', width: '18px', height: '18px' }}
+                          />
+                          <div>
+                            <div className="package-option-name" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                              <span>{prod.name}</span>
+                              {isCombo && (
+                                <span
+                                  style={{
+                                    background: 'var(--gold-500)',
+                                    color: '#1e293b',
+                                    fontSize: '0.72rem',
+                                    fontWeight: 800,
+                                    padding: '2px 8px',
+                                    borderRadius: '999px',
+                                  }}
+                                >
+                                  ⭐ JIMAT 49%
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--slate-500)', marginTop: '2px' }}>
+                              {isCombo
+                                ? 'Dapat KEDUA-DUA Buku 1 & Buku 2 (Paling Lengkap & Disyorkan)'
+                                : prod.id === 'book-1'
+                                ? 'Buku 1: Panduan Persediaan Awal, Dokumen, Flight & Hotel'
+                                : 'Buku 2: Panduan Lengkap Rukun Ibadah Umrah & Ziarah'}
+                            </div>
+                          </div>
+                        </div>
+                        <div style={{ textAlign: 'right' }}>
+                          <div className="package-option-price">
+                            RM {prod.price.toFixed(2)}
+                          </div>
+                          {prod.originalPrice && (
+                            <div style={{ fontSize: '0.78rem', color: 'var(--slate-400)', textDecoration: 'line-through' }}>
+                              RM {prod.originalPrice.toFixed(2)}
+                            </div>
+                          )}
                         </div>
                       </div>
-                      <div style={{ fontWeight: 800, color: 'var(--gold-400)' }}>
-                        RM {(it.product.price * it.quantity).toFixed(2)}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', paddingTop: '6px' }}>
-                  <span style={{ fontSize: '0.9rem', color: 'var(--slate-300)' }}>Jumlah Keseluruhan:</span>
-                  <span style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--gold-400)' }}>
-                    RM {totalPrice.toFixed(2)}
-                  </span>
+                    )
+                  })}
                 </div>
               </div>
 
-              {/* Customer Information */}
+              {/* 2. Customer Delivery Information Form */}
               <div style={{ marginBottom: '20px' }}>
-                <label className="package-selector-label">2. Maklumat Penerima &amp; Penghantaran:</label>
+                <label className="package-selector-label">
+                  2. Maklumat Penerima &amp; Penghantaran Pos:
+                </label>
                 <div className="form-grid">
                   <div className="form-group full">
-                    <label className="form-label">Nama Penuh *</label>
+                    <label className="form-label">Nama Penuh Penerima *</label>
                     <input
                       type="text"
                       required
@@ -228,6 +344,9 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     />
+                    <span style={{ fontSize: '0.74rem', color: 'var(--slate-500)' }}>
+                      Untuk notis penghantaran pos &amp; tracking
+                    </span>
                   </div>
 
                   <div className="form-group">
@@ -235,11 +354,14 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                     <input
                       type="email"
                       required
-                      placeholder="Untuk terima pautan &amp; resit"
+                      placeholder="Contoh: ahmad@gmail.com"
                       className="form-input"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     />
+                    <span style={{ fontSize: '0.74rem', color: 'var(--slate-500)' }}>
+                      Untuk resit pembayaran &amp; link e-book
+                    </span>
                   </div>
 
                   <div className="form-group full">
@@ -247,7 +369,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                     <input
                       type="text"
                       required
-                      placeholder="No. Rumah, Jalan, Taman / Kawasan"
+                      placeholder="No. Rumah, Nama Jalan, Blok / Bangunan, Taman"
                       className="form-input"
                       value={formData.address}
                       onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -295,74 +417,38 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                 </div>
               </div>
 
-              {/* Payment Method Selector */}
-              <div className="payment-selector">
-                <label className="package-selector-label">3. Kaedah Pembayaran (HitPay Gateway):</label>
-                <div className="payment-options-grid">
-                  <button
-                    type="button"
-                    className={`payment-option-btn ${paymentMethod === 'fpx' ? 'selected' : ''}`}
-                    onClick={() => setPaymentMethod('fpx')}
-                  >
-                    🏦 FPX Online Banking
-                  </button>
-                  <button
-                    type="button"
-                    className={`payment-option-btn ${paymentMethod === 'duitnow' ? 'selected' : ''}`}
-                    onClick={() => setPaymentMethod('duitnow')}
-                  >
-                    📱 DuitNow QR
-                  </button>
-                  <button
-                    type="button"
-                    className={`payment-option-btn ${paymentMethod === 'card' ? 'selected' : ''}`}
-                    onClick={() => setPaymentMethod('card')}
-                  >
-                    💳 Kad Debit / Visa
-                  </button>
-                </div>
-              </div>
-
-              {/* Order Summary */}
+              {/* Order Summary Callout */}
               <div className="order-summary-box">
                 <div>
-                  <div className="order-total-label">Jumlah Perlu Dibayar:</div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--slate-500)' }}>
-                    {activeItems.length} jenis item ({activeItems.reduce((acc, it) => acc + it.quantity, 0)} naskhah)
+                  <div className="order-total-label">Jumlah Pembayaran:</div>
+                  <div style={{ fontSize: '0.82rem', color: 'var(--slate-600)' }}>
+                    Pakej: <strong>{selectedProduct.name}</strong>
                   </div>
                 </div>
-                <div className="order-total-price">RM {totalPrice.toFixed(2)}</div>
+                <div className="order-total-price">
+                  RM {totalPrice.toFixed(2)}
+                </div>
               </div>
 
-              {/* Actions */}
+              {/* Primary Action Button */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <button
                   type="submit"
-                  disabled={isSubmitting}
                   className="btn-cta pulse-anim"
-                  style={{ width: '100%', padding: '16px' }}
+                  style={{ width: '100%', padding: '16px', fontSize: '1.05rem' }}
                 >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 size={20} className="animate-spin" />
-                      <span>Menyambungkan ke HitPay...</span>
-                    </>
-                  ) : (
-                    <>
-                      <CreditCard size={20} />
-                      <span>BAYAR SEKARANG VIA HITPAY (RM {totalPrice.toFixed(2)})</span>
-                    </>
-                  )}
+                  <CreditCard size={20} />
+                  <span>TERUSKAN KE PEMBAYARAN SENANGPAY (RM {totalPrice.toFixed(2)})</span>
                 </button>
 
                 <button
                   type="button"
                   className="btn-secondary"
                   style={{ width: '100%', fontSize: '0.9rem' }}
-                  onClick={handleWhatsAppOrder}
+                  onClick={handleWhatsAppSend}
                 >
                   <MessageCircle size={18} color="#16a34a" />
-                  <span>Atau Tempah Terus Melalui WhatsApp</span>
+                  <span>Atau Terus WhatsApp Owner (Bantuan &amp; Soalan)</span>
                 </button>
               </div>
 
@@ -378,7 +464,7 @@ export const OrderModal: React.FC<OrderModalProps> = ({
                 }}
               >
                 <ShieldCheck size={16} color="var(--primary-700)" />
-                <span>Transaksi dienkripsi dengan piawaian keselamatan perbankan SSL HitPay.</span>
+                <span>Pembayaran diproses secara selamat melalui gerbang rasmi senangPay (DOKU).</span>
               </div>
             </form>
           )}

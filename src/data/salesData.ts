@@ -9,20 +9,31 @@ import type {
 
 export const PRODUCTS: Product[] = [
   {
+    id: 'book-combo',
+    name: 'Pakej Lengkap (Dua-dua Buku 1 & 2)',
+    price: 39.80,
+    originalPrice: 78.00,
+    image: '/images/book-mockup.jpg',
+    badge: '⭐ Paling Jimat & Disyorkan',
+    paymentLink: 'https://pay.doku.com/p-link/p/mU8eVT29Se',
+  },
+  {
     id: 'book-1',
-    name: 'Buku 1',
+    name: 'Buku 1 (Paris Amsterdam So Easy)',
     price: 19.90,
     originalPrice: 39.00,
     image: '/images/book-1.jpeg',
-    badge: 'Pilihan Popular',
+    badge: 'Pilihan Asas',
+    paymentLink: 'https://pay.doku.com/p-link/p/aCrOeUo02n',
   },
   {
     id: 'book-2',
-    name: 'Buku 2',
+    name: 'Buku 2 (Umrah So Easy Lengkap)',
     price: 19.90,
     originalPrice: 39.00,
     image: '/images/book-2.jpeg',
-    badge: 'Terlaris',
+    badge: 'Paling Laris',
+    paymentLink: 'https://pay.doku.com/p-link/p/vrvtjiXvYU',
   },
 ]
 
@@ -34,7 +45,7 @@ export const SITE_INFO = {
   supportEmail: 'support@xvmstore.com',
   whatsappNumber: '60123456789',
   whatsappDisplay: '+60 12-345 6789',
-  officialPartner: 'HitPay Verified Payment Partner',
+  officialPartner: 'senangPay (DOKU) Verified Payment Partner',
   currency: 'RM',
 }
 
@@ -305,12 +316,12 @@ export const FAQS: FAQItem[] = [
   {
     question: 'Adakah saya akan dapat e-book serta-merta selepas pembayaran?',
     answer:
-      'Ya! Sebaik sahaja pembayaran berjaya disahkan melalui HitPay, pautan muat turun e-book dan bonus percuma akan dihantar secara automatik terus ke alamat emel yang anda daftarkan.',
+      'Ya! Sebaik sahaja pembayaran berjaya disahkan melalui senangPay (DOKU), pautan muat turun e-book dan bonus percuma akan dihantar secara automatik terus ke alamat emel yang anda daftarkan.',
   },
   {
     question: 'Adakah pembayaran online ini selamat?',
     answer:
-      'Sangat selamat. Semua pembayaran diproses melalui gerbang pembayaran rasmi berdaftar HitPay Payment Gateway. Sistem menyokong FPX Online Banking, DuitNow QR, dan kad Visa/Mastercard dengan enkripsi SSL bertaraf institusi kewangan.',
+      'Sangat selamat. Semua pembayaran diproses melalui gerbang pembayaran rasmi berdaftar senangPay (DOKU) Payment Gateway. Sistem menyokong FPX Online Banking, DuitNow QR, dan kad Visa/Mastercard dengan enkripsi SSL bertaraf institusi kewangan.',
   },
   {
     question: 'Bagaimana jika saya tidak pandai IT, bolehkah saya faham panduan ini?',
@@ -329,11 +340,11 @@ export const FAQS: FAQItem[] = [
   },
 ]
 
-export const HITPAY_PAYMENT_METHODS = [
-  { name: 'FPX Online Banking', desc: 'Maybank2u, CIMB Clicks, Bank Islam, dll' },
-  { name: 'DuitNow QR', desc: 'Imbas terus menggunakan mana-mana perbankan atau eWallet' },
+export const PAYMENT_METHODS = [
+  { name: 'FPX Online Banking', desc: 'Maybank2u, CIMB Clicks, Bank Islam, RHB, dll' },
+  { name: 'DuitNow QR', desc: 'Imbas terus menggunakan mana-mana perbankan atau e-Wallet' },
   { name: 'Kad Debit / Kredit', desc: 'Visa & Mastercard dengan perlindungan 3D Secure' },
-  { name: 'Touch n Go & GrabPay', desc: 'Pembayaran e-Wallet pantas' },
+  { name: 'senangPay (DOKU)', desc: 'Gerbang pembayaran rasmi dan pantas' },
 ]
 
 export const DISCLAIMER_TEXT =

@@ -77,7 +77,7 @@ export const Footer: React.FC = () => {
             &copy; {currentYear} {SITE_INFO.merchantName} ({SITE_INFO.title}). Hak Cipta Terpelihara.
           </div>
           <div style={{ color: 'var(--slate-500)' }}>
-            Transaksi gerbang bayaran diproses dengan selamat oleh <strong>HitPay</strong>.
+            Transaksi gerbang bayaran diproses dengan selamat oleh <strong>senangPay (DOKU)</strong>.
           </div>
         </div>
       </div>

@@ -1,18 +1,12 @@
 import React, { useState, useEffect } from 'react'
-import { ArrowRight, ShoppingCart } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 
 interface StickyBottomBarProps {
   onOpenOrder: () => void
-  cartCount?: number
-  cartTotal?: number
-  onOpenCart?: () => void
 }
 
 export const StickyBottomBar: React.FC<StickyBottomBarProps> = ({
   onOpenOrder,
-  cartCount = 0,
-  cartTotal = 0,
-  onOpenCart,
 }) => {
   const [visible, setVisible] = useState(false)
 
@@ -33,15 +27,11 @@ export const StickyBottomBar: React.FC<StickyBottomBarProps> = ({
   if (!visible) return null
 
   const handleAction = () => {
-    if (cartCount > 0 && onOpenCart) {
-      onOpenCart()
+    const el = document.getElementById('produk') || document.getElementById('harga')
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' })
     } else {
-      const el = document.getElementById('produk') || document.getElementById('harga')
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' })
-      } else {
-        onOpenOrder()
-      }
+      onOpenOrder()
     }
   }
 
@@ -56,14 +46,7 @@ export const StickyBottomBar: React.FC<StickyBottomBarProps> = ({
 
         <div className="sticky-right">
           <div className="sticky-price">
-            {cartCount > 0 ? (
-              <span style={{ fontSize: '0.95rem' }}>
-                RM {cartTotal.toFixed(2)}{' '}
-                <small style={{ fontSize: '0.78rem', opacity: 0.85 }}>({cartCount} naskhah)</small>
-              </span>
-            ) : (
-              <span>RM 19.90</span>
-            )}
+            <span>Dari RM 19.90</span>
           </div>
 
           <button
@@ -71,20 +54,12 @@ export const StickyBottomBar: React.FC<StickyBottomBarProps> = ({
             className="sticky-cta-btn"
             onClick={handleAction}
           >
-            {cartCount > 0 ? (
-              <>
-                <ShoppingCart size={16} style={{ display: 'inline', verticalAlign: 'middle', marginRight: '4px' }} />
-                <span>LIHAT TROLI &amp; TEMPAH</span>
-              </>
-            ) : (
-              <>
-                <span>PILIH BUKU SEKARANG</span>
-                <ArrowRight size={16} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: '4px' }} />
-              </>
-            )}
+            <span>TEMPAH SEKARANG</span>
+            <ArrowRight size={16} style={{ display: 'inline', verticalAlign: 'middle', marginLeft: '4px' }} />
           </button>
         </div>
       </div>
     </div>
   )
 }
+

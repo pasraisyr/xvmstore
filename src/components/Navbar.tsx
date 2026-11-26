@@ -1,17 +1,13 @@
 import React, { useState } from 'react'
-import { BookOpen, Menu, X, ShieldCheck, ShoppingCart } from 'lucide-react'
+import { BookOpen, Menu, X, ShieldCheck } from 'lucide-react'
 import { SITE_INFO } from '../data/salesData'
 
 interface NavbarProps {
   onOpenOrder: (packageId?: string) => void
-  cartCount?: number
-  onOpenCart?: () => void
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenOrder,
-  cartCount = 0,
-  onOpenCart,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -66,19 +62,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             </nav>
 
             <div className="navbar-right-actions">
-              {onOpenCart && (
-                <button
-                  type="button"
-                  className="nav-cart-btn"
-                  onClick={onOpenCart}
-                  aria-label="Troli pesanan"
-                >
-                  <ShoppingCart size={17} />
-                  <span>Troli</span>
-                  <span className="nav-cart-badge">{cartCount}</span>
-                </button>
-              )}
-
               <button
                 type="button"
                 className="nav-cta-btn"
@@ -121,25 +104,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             Pilihan Buku (RM 19.90)
           </button>
 
-          {onOpenCart && (
-            <button
-              type="button"
-              className="btn-secondary"
-              style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', marginTop: '10px' }}
-              onClick={() => {
-                setMobileMenuOpen(false)
-                onOpenCart()
-              }}
-            >
-              <ShoppingCart size={18} />
-              <span>Lihat Troli ({cartCount})</span>
-            </button>
-          )}
-
           <button
             type="button"
             className="btn-cta"
-            style={{ width: '100%', marginTop: '8px' }}
+            style={{ width: '100%', marginTop: '14px' }}
             onClick={() => {
               setMobileMenuOpen(false)
               onOpenOrder()
