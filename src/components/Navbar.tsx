@@ -85,29 +85,29 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Nav Drawer */}
         <div className={`mobile-drawer ${mobileMenuOpen ? 'open' : ''}`}>
-          <button type="button" className="nav-link" onClick={() => handleNavClick('masalah')}>
+          <button type="button" className="mobile-nav-link" onClick={() => handleNavClick('masalah')}>
             Masalah
           </button>
-          <button type="button" className="nav-link" onClick={() => handleNavClick('solusi')}>
+          <button type="button" className="mobile-nav-link" onClick={() => handleNavClick('solusi')}>
             Solusi
           </button>
-          <button type="button" className="nav-link" onClick={() => handleNavClick('modul')}>
+          <button type="button" className="mobile-nav-link" onClick={() => handleNavClick('modul')}>
             Apa Dipelajari
           </button>
-          <button type="button" className="nav-link" onClick={() => handleNavClick('preview')}>
+          <button type="button" className="mobile-nav-link" onClick={() => handleNavClick('preview')}>
             Preview Buku
           </button>
-          <button type="button" className="nav-link" onClick={() => handleNavClick('bonus')}>
+          <button type="button" className="mobile-nav-link" onClick={() => handleNavClick('bonus')}>
             Bonus Percuma
           </button>
-          <button type="button" className="nav-link" onClick={() => handleNavClick('produk')}>
-            Pilihan Buku (RM 19.90)
+          <button type="button" className="mobile-nav-link" onClick={() => handleNavClick('produk')}>
+            Pilihan Buku &amp; Pakej
           </button>
 
           <button
             type="button"
             className="btn-cta"
-            style={{ width: '100%', marginTop: '14px' }}
+            style={{ width: '100%', marginTop: '10px' }}
             onClick={() => {
               setMobileMenuOpen(false)
               onOpenOrder()
@@ -116,6 +116,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             TEMPAH SEKARANG
           </button>
         </div>
+
+        {/* Mobile Drawer Backdrop */}
+        {mobileMenuOpen && (
+          <div
+            className="mobile-drawer-backdrop"
+            onClick={() => setMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+        )}
       </header>
     </>
   )

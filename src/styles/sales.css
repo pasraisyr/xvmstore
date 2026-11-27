@@ -3465,3 +3465,393 @@ main {
   margin-top: 2px;
 }
 
+/* ==========================================================================
+   COMPREHENSIVE MOBILE RESPONSIVENESS & TOUCH ENHANCEMENTS
+   ========================================================================== */
+
+/* Universal Mobile Base */
+html, body {
+  overflow-x: hidden !important;
+  width: 100%;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 768px) {
+  /* Section Padding */
+  .section-pad {
+    padding: 42px 0 !important;
+  }
+
+  .container {
+    padding: 0 16px !important;
+  }
+
+  /* Section Titles & Headers */
+  .section-header {
+    margin-bottom: 24px !important;
+  }
+
+  .section-title {
+    font-size: clamp(1.4rem, 5.5vw, 1.85rem) !important;
+    line-height: 1.25 !important;
+    margin-bottom: 10px !important;
+  }
+
+  .section-subtitle {
+    font-size: 0.92rem !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Header & Navbar */
+  .announcement-bar {
+    font-size: 0.72rem !important;
+    padding: 6px 12px !important;
+    line-height: 1.35 !important;
+  }
+
+  .navbar-inner {
+    height: 60px !important;
+    gap: 10px !important;
+  }
+
+  .brand-symbol {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 9px !important;
+  }
+
+  .brand-title {
+    font-size: 1.05rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .brand-sub {
+    font-size: 0.62rem !important;
+  }
+
+  .nav-cta-btn {
+    padding: 7px 14px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* Mobile Drawer Menu */
+  .mobile-drawer {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    border-bottom: 3px solid var(--gold-500) !important;
+    padding: 16px !important;
+    gap: 8px !important;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2) !important;
+    z-index: 1001 !important;
+    max-height: calc(85vh - 60px) !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-nav-link {
+    width: 100% !important;
+    text-align: left !important;
+    padding: 11px 16px !important;
+    font-size: 0.95rem !important;
+    font-weight: 700 !important;
+    color: var(--slate-800) !important;
+    border-radius: 10px !important;
+    background: var(--sand-50) !important;
+    border: 1px solid var(--sand-200) !important;
+    transition: background 0.15s ease !important;
+  }
+
+  .mobile-nav-link:active, .mobile-nav-link:hover {
+    background: var(--primary-50) !important;
+    color: var(--primary-900) !important;
+    border-color: var(--primary-200) !important;
+  }
+
+  .mobile-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 998;
+  }
+
+  /* Hero Section */
+  .hero-wrapper {
+    padding: 34px 0 46px !important;
+  }
+
+  .hero-headline {
+    font-size: clamp(1.55rem, 6.2vw, 2.05rem) !important;
+    line-height: 1.25 !important;
+    margin-bottom: 14px !important;
+    word-break: break-word;
+  }
+
+  .hero-subheadline {
+    font-size: 0.96rem !important;
+    line-height: 1.55 !important;
+    margin-bottom: 22px !important;
+  }
+
+  .hero-cta-group {
+    margin-bottom: 24px !important;
+  }
+
+  .hero-cta-group .btn-cta {
+    width: 100% !important;
+    padding: 14px 20px !important;
+    font-size: 0.98rem !important;
+    justify-content: center !important;
+  }
+
+  .book-mockup-wrapper {
+    max-width: 300px !important;
+    margin: 0 auto !important;
+    padding: 4px !important;
+  }
+
+  .hero-visual-card {
+    margin-top: 24px !important;
+  }
+
+  .hero-trust-points {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    padding-top: 18px !important;
+  }
+
+  /* Comparison Journey Flow */
+  .difference-box {
+    padding: 24px 16px !important;
+    border-radius: 16px !important;
+  }
+
+  .difference-lead {
+    font-size: 1.2rem !important;
+  }
+
+  .difference-sublead {
+    font-size: 0.92rem !important;
+    margin-bottom: 20px !important;
+  }
+
+  .journey-flow-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .journey-flow-card {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    border-radius: 10px !important;
+  }
+
+  .journey-flow-name {
+    font-size: 0.88rem !important;
+  }
+
+  .journey-flow-arrow {
+    display: none !important;
+  }
+
+  /* Value Proposition */
+  .value-prop-card {
+    padding: 28px 16px !important;
+    border-radius: 18px !important;
+  }
+
+  .value-prop-heading {
+    font-size: clamp(1.3rem, 5vw, 1.7rem) !important;
+    margin-bottom: 16px !important;
+  }
+
+  .channel-pills {
+    gap: 6px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .channel-pill {
+    padding: 6px 12px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .value-prop-highlight {
+    font-size: 1.25rem !important;
+  }
+
+  .value-prop-solution {
+    font-size: 0.95rem !important;
+  }
+
+  /* Confidence Section */
+  .key-card {
+    padding: 24px 18px !important;
+    border-radius: 16px !important;
+  }
+
+  .confidence-verdict {
+    padding: 24px 18px !important;
+    margin-top: 24px !important;
+    border-radius: 16px !important;
+  }
+
+  /* Final CTA Section */
+  .final-cta-section {
+    padding: 48px 0 !important;
+  }
+
+  .final-cta-title {
+    font-size: clamp(1.4rem, 5.5vw, 1.9rem) !important;
+  }
+
+  .final-cta-desc {
+    font-size: 0.95rem !important;
+    margin-bottom: 24px !important;
+  }
+
+  .final-cta-bullets {
+    flex-direction: column !important;
+    gap: 10px !important;
+    align-items: center !important;
+    margin-bottom: 28px !important;
+  }
+
+  /* Footer */
+  .site-footer {
+    padding: 44px 0 100px !important;
+  }
+
+  .footer-top {
+    gap: 24px !important;
+    padding-bottom: 24px !important;
+    margin-bottom: 20px !important;
+  }
+
+  .footer-bottom {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 8px !important;
+  }
+}
+
+/* Small Smartphone Screen Specifics (< 480px) */
+@media (max-width: 480px) {
+  /* Navbar */
+  .navbar-right-actions .nav-cta-btn {
+    display: none !important; /* Hide extra cta in mobile top bar */
+  }
+
+  .brand-title {
+    font-size: 0.98rem !important;
+  }
+
+  .brand-sub {
+    font-size: 0.58rem !important;
+  }
+
+  /* Product Cards */
+  .product-cards-grid {
+    gap: 16px !important;
+    margin-top: 20px !important;
+  }
+
+  .product-card {
+    border-radius: 16px !important;
+  }
+
+  .product-image-container {
+    height: 220px !important;
+    padding: 12px 10px !important;
+  }
+
+  .single-book-image .product-poster-img {
+    max-height: 195px !important;
+  }
+
+  .combo-dual-images {
+    padding: 10px 8px !important;
+  }
+
+  .dual-book-wrapper {
+    gap: 6px !important;
+  }
+
+  .dual-poster-img {
+    max-height: 155px !important;
+  }
+
+  .dual-book-tag {
+    font-size: 0.62rem !important;
+    padding: 2px 6px !important;
+  }
+
+  .dual-plus-badge {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 0.95rem !important;
+  }
+
+  .product-card-body {
+    padding: 16px 14px !important;
+    gap: 12px !important;
+  }
+
+  .product-card-title {
+    font-size: 1.1rem !important;
+  }
+
+  .product-current-price {
+    font-size: 1.45rem !important;
+  }
+
+  .product-highlights-list {
+    padding: 10px 12px !important;
+    gap: 6px !important;
+  }
+
+  .product-highlights-list li {
+    font-size: 0.8rem !important;
+  }
+
+  .btn-buy-now {
+    padding: 14px 14px !important;
+    font-size: 0.88rem !important;
+  }
+
+  /* Sticky Bottom Bar on Small Mobile */
+  .sticky-bottom-bar {
+    padding: 8px 12px !important;
+    padding-bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  }
+
+  .sticky-left {
+    display: none !important;
+  }
+
+  .sticky-right {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+  }
+
+  .sticky-price {
+    font-size: 1.05rem !important;
+    white-space: nowrap !important;
+  }
+
+  .sticky-cta-btn {
+    flex: 1 !important;
+    padding: 10px 14px !important;
+    font-size: 0.86rem !important;
+    text-align: center !important;
+    justify-content: center !important;
+    border-radius: 8px !important;
+  }
+}
+
+
